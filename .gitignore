@@ -8,3 +8,11 @@ wheels/
 
 # Virtual environments
 .venv
+
+
+# Log files
+logs/
+*.log
+
+# Model files
+models/
