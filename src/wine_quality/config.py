@@ -7,18 +7,24 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from wine_quality.utils.utils import get_project_root
+
+PROJECT_ROOT = get_project_root()
+
 
 class DataConfig(BaseModel):
     """Configuration for data paths and processing."""
 
     raw_data_dir: Path = Field(
-        default=Path("data/raw"), description="Directory containing raw data files"
+        default=Path(PROJECT_ROOT / "data/raw"),
+        description="Directory containing raw data files",
     )
     processed_data_dir: Path = Field(
-        default=Path("data/processed"), description="Directory for processed data"
+        default=Path(PROJECT_ROOT / "data/processed"),
+        description="Directory for processed data",
     )
     target_col: str = Field(
-        default="qaulity", description="Target column name for prediction"
+        default="quality", description="Target column name for prediction"
     )
     binary_threshold: int = Field(
         default=6,
@@ -31,7 +37,7 @@ class DataConfig(BaseModel):
 class TrainingConfig(BaseModel):
     """Configuration for model training."""
 
-    text_size: float = Field(
+    test_size: float = Field(
         default=0.2,
         gt=0,
         lt=1,

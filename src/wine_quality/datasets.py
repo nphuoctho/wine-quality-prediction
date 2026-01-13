@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from logger import LoggerFactory
+from wine_quality.utils.logger import LoggerFactory
 
 # Configure logging
 logger = LoggerFactory.get_logger(__name__)
@@ -166,6 +166,7 @@ def load_all_data(
     Returns:
         Combined DataFrame of all wine types
     """
+    print(raw_dir)
     logger.info("Loading all wine datasets")
 
     datasets = []
@@ -182,7 +183,7 @@ def load_all_data(
 
 
 if __name__ == "__main__":
-    from config import data_config
+    from wine_quality.config import data_config
 
     df = load_all_data(data_config.raw_data_dir)
 

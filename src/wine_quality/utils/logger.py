@@ -5,6 +5,8 @@ import sys
 from enum import Enum
 from pathlib import Path
 
+from wine_quality.utils.utils import get_project_root
+
 
 class LogLevel(Enum):
     """Enum for log levels to avoid magic strings"""
@@ -21,7 +23,7 @@ class LoggerConfig:
 
     def __init__(
         self,
-        log_dir: Path = Path("logs"),
+        log_dir: Path = get_project_root() / "logs",
         log_file: str = "pipeline.log",
         console_level: LogLevel = LogLevel.INFO,
         file_level: LogLevel = LogLevel.DEBUG,
