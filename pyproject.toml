@@ -5,7 +5,9 @@ description = "A machine learning project to predict wine quality."
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
+    "lightgbm>=4.5.0",
     "matplotlib>=3.10.8",
+    "mlflow>=2.19.0",
     "numpy>=2.4.1",
     "pandas>=2.3.3",
     "pydantic>=2.12.5",

@@ -1,7 +1,9 @@
 """Preprocessing Pipeline for Wine Quality Dataset"""
 
+from pathlib import Path
 from typing import Tuple
 
+import joblib
 import numpy as np
 import pandas as pd
 from pydantic import BaseModel, Field
@@ -271,6 +273,80 @@ def prepare_data(
     X_test = preprocessor.transform(X_test)
 
     logger.info(f"Done: {X_train.shape[1]} features")
+
+    # Persist processed datasets for reuse
+    save_prepared_data(X_train, X_test, y_train, y_test, preprocessor)
+
+    return X_train, X_test, y_train, y_test, preprocessor
+
+
+def _get_processed_dir(base_dir: Path | None = None) -> Path:
+    """Resolve and ensure the processed data directory exists."""
+    processed_dir = base_dir or data_config.processed_data_dir
+    processed_dir.mkdir(parents=True, exist_ok=True)
+    return processed_dir
+
+
+def _get_processed_paths(base_dir: Path | None = None) -> dict[str, Path]:
+    """Get standard file paths for processed artifacts."""
+    processed_dir = _get_processed_dir(base_dir)
+    return {
+        "X_train": processed_dir / "X_train.csv",
+        "X_test": processed_dir / "X_test.csv",
+        "y_train": processed_dir / "y_train.csv",
+        "y_test": processed_dir / "y_test.csv",
+        "preprocessor": processed_dir / "preprocessor.csv",
+    }
+
+
+def save_prepared_data(
+    X_train: pd.DataFrame,
+    X_test: pd.DataFrame,
+    y_train: pd.Series,
+    y_test: pd.Series,
+    preprocessor: WinePreprocessor,
+    base_dir: Path | None = None,
+) -> None:
+    """Save processed datasets and preprocessor to disk.
+
+    Uses the processed_data_dir defined in configuration.
+    """
+
+    paths = _get_processed_paths(base_dir)
+
+    joblib.dump(X_train, paths["X_train"])
+    joblib.dump(X_test, paths["X_test"])
+    joblib.dump(y_train, paths["y_train"])
+    joblib.dump(y_test, paths["y_test"])
+    joblib.dump(preprocessor, paths["preprocessor"])
+
+    logger.info("Saved processed datasets to %s", _get_processed_dir(base_dir))
+
+
+def load_prepared_data(
+    base_dir: Path | None = None,
+) -> Tuple[pd.DataFrame, pd.DataFrame, pd.Series, pd.Series, WinePreprocessor]:
+    """Load processed datasets and preprocessor from disk.
+
+    Raises FileNotFoundError if any of the required files are missing.
+    """
+
+    paths = _get_processed_paths(base_dir)
+
+    missing = [name for name, path in paths.items() if not path.exists()]
+    if missing:
+        raise FileNotFoundError(
+            f"Missing processed data files: {missing}. "
+            "Run prepare_data once to generate them."
+        )
+
+    X_train: pd.DataFrame = joblib.load(paths["X_train"])
+    X_test: pd.DataFrame = joblib.load(paths["X_test"])
+    y_train: pd.Series = joblib.load(paths["y_train"])
+    y_test: pd.Series = joblib.load(paths["y_test"])
+    preprocessor: WinePreprocessor = joblib.load(paths["preprocessor"])
+
+    logger.info("Loaded processed datasets from %s", _get_processed_dir(base_dir))
 
     return X_train, X_test, y_train, y_test, preprocessor
 

@@ -1,6 +1,4 @@
-"""
-Configuration Module
-"""
+"""Configuration Module"""
 
 from pathlib import Path
 from typing import Literal
@@ -64,7 +62,35 @@ class ModelConfig(BaseModel):
     )
 
 
+class ReportsConfig(BaseModel):
+    """Configuration for reports and visualizations."""
+
+    reports_dir: Path = Field(
+        default=Path(PROJECT_ROOT / "reports"),
+        description="Directory for reports",
+    )
+    figures_dir: Path = Field(
+        default=Path(PROJECT_ROOT / "reports/figures"),
+        description="Directory for saved figures",
+    )
+    figure_format: Literal["png", "jpg", "svg", "pdf"] = Field(
+        default="png",
+        description="Format for saving figures",
+    )
+    figure_dpi: int = Field(
+        default=300,
+        ge=72,
+        le=600,
+        description="DPI for saved figures",
+    )
+    figure_style: str = Field(
+        default="seaborn-v0_8-darkgrid",
+        description="Matplotlib style for figures",
+    )
+
+
 # Init instances
 data_config = DataConfig()
 training_config = TrainingConfig()
 model_config = ModelConfig()
+reports_config = ReportsConfig()

@@ -16,3 +16,9 @@ logs/
 
 # Model files
 models/
+
+# Mlflow
+mlruns/
+
+# Preprocessed data
+data/processed/
